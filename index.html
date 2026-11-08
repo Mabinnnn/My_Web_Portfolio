@@ -1,87 +1,159 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mabin's · Portfolio</title>
+  <title>Marvin E. Larosa | Backend Developer · AI &amp; Machine Learning · Cybersecurity</title>
+  <meta name="description" content="Portfolio of a backend developer interested in AI-assisted development, machine learning and cybersecurity. Building intelligent systems, one solution at a time.">
+  <meta name="author" content="Your Name">
+  <meta name="theme-color" content="#070b14">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Your Name | Backend Developer Portfolio">
+  <meta property="og:description" content="Building intelligent systems, one solution at a time.">
+  <!-- SEO: after you publish the site, add <link rel="canonical" href="https://your-site-url/"> and an og:image -->
   <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Marvin E. Larosa",
+    "jobTitle": "Backend Developer",
+    "knowsAbout": ["Backend Development", "Artificial Intelligence", "Machine Learning", "Cybersecurity"]
+  }
+  </script>
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas id="bg" aria-hidden="true"></canvas>
 
-  <header>
-    <div class="wrap">
-      <nav>
-        <a class="logo" href="#home">Marvin<span>Larosa</span></a>
-        <ul>
-          <li><a href="#about">About</a></li>
-          <li><a href="#projects">Projects</a></li>
-          <li><a href="#skills">Skills</a></li>
-          <li><a href="#contact">Contact</a></li>
-        </ul>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="logo" href="#home" aria-label="Back to top"><span class="accent">&lt;</span><span data-bind="name">YourName</span><span class="accent">/&gt;</span></a>
+      <nav id="menu" class="menu" aria-label="Main">
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="#exploring">Exploring</a>
+        <a href="#education">Education</a>
+        <a href="#contact">Contact</a>
       </nav>
+      <div class="nav-tools">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch to light theme">◐</button>
+        <button id="menuToggle" class="icon-btn menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">☰</button>
+      </div>
     </div>
   </header>
 
-  <main>
-    <section id="home">
-      <div class="wrap">
-        <h1>Hi, I’m <span>MARVIN LAROSA</span>.</h1>
-        <p class="lead">I’m a student who enjoys Learning and Discovering things I like. This is a small collection of my work and background.</p>
-        <a class="btn primary" href="#projects">View my work</a>
-        <a class="btn ghost" href="#contact">Get in touch</a>
-      </div>
-    </section>
+  <main id="main">
 
-    <section id="about">
-      <div class="wrap">
-        <h2>About me</h2>
-        <div class="about">
-          <div class="photo profile"><span><img src="MEE.jpg" alt="Photo of me"></span></div>
-          <div>
-            <p>Im Currently in 4th year taking the Bachelor Of Science in Computer Science.</p>
-            <p>I am passionate about artificial intelligence and machine learning.</p>
+    <!-- HERO -->
+    <section id="home" class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-text">
+          <p class="status" id="status"><span class="dot"></span><span id="statusText">Available for opportunities</span></p>
+          <h1>Hi, I’m <span class="accent" data-bind="name">Marvin Larosa</span></h1>
+          <p class="typed-line mono"><span id="typed"></span><span class="cursor" aria-hidden="true"></span></p>
+          <p class="tagline" data-bind="tagline">Building intelligent systems, one solution at a time.</p>
+          <p class="muted" data-bind="intro">Intro text</p>
+          <div class="actions">
+            <a class="btn primary" href="#projects">Explore My Work</a>
+            <a class="btn ghost" href="#contact">Contact Me</a>
+            <a class="btn ghost" id="resumeLink" href="resume.pdf" download>Download Resume</a>
+          </div>
+          <div class="socials">
+            <a data-link="github" href="#" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a data-link="linkedin" href="#" target="_blank" rel="noopener noreferrer">LinkedIn</a>
           </div>
         </div>
-      </div>
-    </section>
-
-    <section id="projects">
-      <div class="wrap">
-        <h2>Projects</h2>
-        <div class="grid">
-          <article class="card"> 
-            <div class="photo thumb"><span>Project image</span></div>
-            <h3>Project Two</h3>
-            <p>A short description of what this project is, what you did, and what you learned.</p>
-            <span class="tag">Tool</span><span class="tag">Team project</span>
-          </article>
+        <div class="hero-visual">
+          <!-- PROFILE PICTURE: set "photo" in data.js (for example "images/me.jpg") -->
+          <div class="photo hero-photo" id="heroPhoto"><span>Your photo</span></div>
         </div>
       </div>
     </section>
 
+    <!-- ABOUT -->
+    <section id="about">
+      <div class="wrap">
+        <h2 class="section-title reveal"><span class="mono accent">01.</span> About Me</h2>
+        <div class="about-grid">
+          <div class="glass reveal">
+            <p>I’m a developer interested in building functional, scalable and intelligent applications. I enjoy working on the server side, where data, logic and security come together, and I like understanding how systems work behind the scenes.</p>
+            <blockquote class="statement">I’m curious by default. When something works, I want to know why, and when it breaks, I want to know where.</blockquote>
+            <p class="muted">I’m still learning and I treat every project as a chance to improve.</p>
+          </div>
+          <ul class="interests" id="interests"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
     <section id="skills">
       <div class="wrap">
-        <h2>Skills</h2>
-        <div class="skills">
-          <span>Skill one</span><span>Skill two</span><span>Skill three</span>
-          <span>Skill four</span><span>Skill five</span><span>Skill six</span>
-        </div>
+        <h2 class="section-title reveal"><span class="mono accent">02.</span> Technical Skills</h2>
+        <div class="tabs reveal" id="skillTabs" role="group" aria-label="Skill categories"></div>
+        <div class="glass skill-panel reveal" id="skillPanel" aria-live="polite"></div>
       </div>
     </section>
 
+    <!-- PROJECTS -->
+    <section id="projects">
+      <div class="wrap">
+        <h2 class="section-title reveal"><span class="mono accent">03.</span> Featured Projects</h2>
+        <div class="tabs reveal" id="projectFilters" role="group" aria-label="Filter projects by category"></div>
+        <div class="project-grid" id="projectGrid"></div>
+      </div>
+    </section>
+
+    <!-- EXPLORING -->
+    <section id="exploring">
+      <div class="wrap">
+        <h2 class="section-title reveal"><span class="mono accent">04.</span> Currently Exploring</h2>
+        <div class="explore-grid" id="exploreGrid"></div>
+      </div>
+    </section>
+
+    <!-- EDUCATION -->
+    <section id="education">
+      <div class="wrap">
+        <h2 class="section-title reveal"><span class="mono accent">05.</span> Education &amp; Achievements</h2>
+        <div class="edu-grid" id="eduGrid"></div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
     <section id="contact">
       <div class="wrap">
-        <h2>Contact</h2>
-        <p>Want to work together or just say hi? Reach me here:</p>
-        <ul class="contact-list">
-          <li>Email: <a href="mailto:you@example.com">marvinlarosa28@gmail.com</a></li>
-          <li>GitHub: <a href="https://github.com/Mabinnnn">https://github.com/Mabinnnn</a></li>        </ul>
+        <h2 class="section-title reveal"><span class="mono accent">06.</span> Contact</h2>
+        <div class="contact-grid">
+          <div class="reveal">
+            <p class="lead">Have an idea, project, or opportunity? Let’s build something meaningful.</p>
+            <ul class="contact-list">
+              <li><span class="mono muted">email</span> <a data-link="email" href="#"></a></li>
+              <li><span class="mono muted">github</span> <a data-link="github" href="#" target="_blank" rel="noopener noreferrer"></a></li>
+              <li><span class="mono muted">linkedin</span> <a data-link="linkedin" href="#" target="_blank" rel="noopener noreferrer"></a></li>
+              <li><span class="mono muted">facebook</span> <a data-link="facebook" href="#" target="_blank" rel="noopener noreferrer"></a></li>
+            </ul>
+          </div>
+          <form class="glass form reveal" id="contactForm">
+            <label for="cName">Name</label>
+            <input id="cName" name="name" type="text" required autocomplete="name">
+            <label for="cEmail">Email</label>
+            <input id="cEmail" name="email" type="email" required autocomplete="email">
+            <label for="cMsg">Message</label>
+            <textarea id="cMsg" name="message" rows="5" required></textarea>
+            <button class="btn primary" type="submit">Send Message</button>
+            <p class="form-note muted" id="formNote" role="status"></p>
+          </form>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer>© <span id="year">2026</span>MABINN</footer>
+  <footer class="site-footer">© <span id="year">2026</span> <span data-bind="name">Your Name</span> · Built with HTML, CSS and JavaScript</footer>
+  <button id="toTop" class="to-top" type="button" aria-label="Back to top">↑</button>
 
+  <script src="data.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
