@@ -5,8 +5,10 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var isUrl = function (v) { return /^https?:\/\//i.test(v || ""); };
+  var shortUrl = function (v) { return v.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""); };
 
-  // Small helper to build elements safely (text is never parsed as HTML)
+  // Builds elements safely (text is never parsed as HTML)
   function el(tag, props) {
     var node = document.createElement(tag);
     props = props || {};
@@ -22,52 +24,18 @@
     return node;
   }
 
-  /* ---------- Reveal on scroll ---------- */
-  var observer = null;
-  if ("IntersectionObserver" in window) {
-    observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add("in"); observer.unobserve(e.target); }
-      });
-    }, { threshold: 0.12 });
-  }
-  function reveal(node) {
-    node.classList.add("reveal");
-    if (observer) observer.observe(node); else node.classList.add("in");
-  }
-
-  /* ---------- Profile bindings ---------- */
+  /* ---------- Profile ---------- */
   $$("[data-bind]").forEach(function (n) {
     var v = PROFILE[n.getAttribute("data-bind")];
     if (v) n.textContent = v;
   });
-  $$("[data-link]").forEach(function (a) {
-    var key = a.getAttribute("data-link");
-    var v = PROFILE[key];
-    if (!v) { a.style.display = "none"; return; }
-    a.setAttribute("href", key === "email" ? "mailto:" + v : v);
-    if (a.textContent === "" ) a.textContent = key === "email" ? v : v.replace(/^https?:\/\/(www\.)?/, "");
-  });
-  document.title = PROFILE.name + " | " + PROFILE.roles[0] + " · AI & Machine Learning · Cybersecurity";
-  $("#resumeLink").setAttribute("href", PROFILE.resume);
+  document.title = PROFILE.name + " | " + PROFILE.roles[0];
   $("#year").textContent = new Date().getFullYear();
 
-  var status = $("#status");
-  $("#statusText").textContent = PROFILE.availabilityText;
-  if (!PROFILE.available) status.classList.add("off");
-
-  var heroPhoto = $("#heroPhoto");
-  if (PROFILE.photo) {
-    heroPhoto.textContent = "";
-    heroPhoto.classList.add("has-img");
-    heroPhoto.appendChild(el("img", { src: PROFILE.photo, alt: "Portrait of " + PROFILE.name }));
-  }
-
-  /* ---------- Typed roles ---------- */
+  /* Typed roles */
   var typedEl = $("#typed");
-  if (reduceMotion) {
-    typedEl.textContent = PROFILE.roles.join(" | ");
-  } else {
+  if (reduceMotion) typedEl.textContent = PROFILE.roles.join(" | ");
+  else {
     var ri = 0, ci = 0, deleting = false;
     (function tick() {
       var word = PROFILE.roles[ri];
@@ -80,35 +48,84 @@
     })();
   }
 
-  /* ---------- Interests ---------- */
-  INTERESTS.forEach(function (t) {
-    var li = el("li", { text: t });
-    $("#interests").appendChild(li);
-    reveal(li);
+  var resume = $("#resumeLink");
+  if (PROFILE.resume) { resume.setAttribute("href", PROFILE.resume); resume.hidden = false; }
+
+  $("#statusText").textContent = PROFILE.availabilityText;
+  if (!PROFILE.available) $("#status").classList.add("off");
+
+  var heroPhoto = $("#heroPhoto");
+  if (PROFILE.photo) {
+    heroPhoto.textContent = "";
+    heroPhoto.classList.add("has-img");
+    var profilePhotos = [
+      { src: PROFILE.photo, name: "Myself" },
+      { src: PROFILE.cyberPhoto, name: "Cyberself" }
+    ];
+    var portrait = el("img", { src: profilePhotos[0].src, alt: PROFILE.name + " - " + profilePhotos[0].name });
+    heroPhoto.appendChild(portrait);
+    if (PROFILE.cyberPhoto) {
+      function showPhoto(index) {
+        portrait.setAttribute("src", profilePhotos[index].src);
+        portrait.setAttribute("alt", PROFILE.name + " - " + profilePhotos[index].name);
+      }
+      heroPhoto.addEventListener("mouseenter", function () { showPhoto(1); });
+      heroPhoto.addEventListener("mouseleave", function () { showPhoto(0); });
+      heroPhoto.addEventListener("click", function () { showPhoto(1); });
+    } else {
+      heroPhoto.disabled = true;
+      heroPhoto.removeAttribute("aria-label");
+    }
+  }
+
+  /* ---------- Contact ---------- */
+  var bigEmail = $("#bigEmail");
+  if (PROFILE.email) { bigEmail.setAttribute("href", "mailto:" + PROFILE.email); bigEmail.textContent = PROFILE.email; }
+  else bigEmail.hidden = true;
+
+  [["GitHub", PROFILE.github], ["LinkedIn", PROFILE.linkedin], ["Facebook", PROFILE.facebook, PROFILE.facebookName]].forEach(function (pair) {
+    var v = pair[1];
+    if (!v) return;
+    var value = isUrl(v)
+      ? el("a", { href: v, target: "_blank", rel: "noopener noreferrer", text: pair[2] || shortUrl(v) })
+      : el("span", { text: v });
+    $("#contactList").appendChild(el("li", {}, el("span", { class: "label", text: pair[0] }), value));
+  });
+  if (!$("#contactList").children.length) $("#contactList").hidden = true;
+
+  $("#contactForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = e.target;
+    var subject = "Portfolio message from " + f.name.value;
+    var body = f.message.value + "\n\n" + f.name.value + " (" + f.email.value + ")";
+    window.location.href = "mailto:" + PROFILE.email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+    $("#formNote").textContent = "Opening your email app. If nothing opens, email me directly at " + PROFILE.email + ".";
   });
 
-  /* ---------- Skills ---------- */
-  var skillTabs = $("#skillTabs"), skillPanel = $("#skillPanel");
-  function showSkills(name) {
-    $$(".tab", skillTabs).forEach(function (b) { b.setAttribute("aria-pressed", String(b.textContent === name)); });
-    skillPanel.textContent = "";
-    SKILLS[name].forEach(function (s, i) {
-      skillPanel.appendChild(el("span", { class: "chip", style: "--i:" + i, text: s }));
-    });
-  }
+  /* ---------- Interests ---------- */
+  INTERESTS.forEach(function (t) { $("#interests").appendChild(el("li", { text: t })); });
+
+  /* ---------- Skills: every category visible at once ---------- */
   Object.keys(SKILLS).forEach(function (name) {
-    var b = el("button", { class: "tab", type: "button", "aria-pressed": "false", text: name });
-    b.addEventListener("click", function () { showSkills(name); });
-    skillTabs.appendChild(b);
+    var chips = el("div", { class: "chips" });
+    SKILLS[name].forEach(function (s) { chips.appendChild(el("span", { class: "chip", text: s })); });
+    $("#skillList").appendChild(el("div", { class: "skill-group" }, el("h3", { text: name }), chips));
   });
-  showSkills(Object.keys(SKILLS)[0]);
 
   /* ---------- Projects ---------- */
   var grid = $("#projectGrid"), filters = $("#projectFilters");
-  var cards = [];
+  var rows = [];
   PROJECTS.forEach(function (p) {
     var imgBox = el("div", { class: "photo thumb" });
-    if (p.image) { imgBox.classList.add("has-img"); imgBox.appendChild(el("img", { src: p.image, alt: p.title + " screenshot" })); }
+    if (p.image) {
+      imgBox.classList.add("has-img");
+      imgBox.appendChild(el("a", {
+        href: p.image,
+        target: "_blank",
+        rel: "noopener noreferrer",
+        "aria-label": "Open full-size image for " + p.title
+      }, el("img", { src: p.image, alt: p.title + " screenshot", loading: "lazy" })));
+    }
     else imgBox.appendChild(el("span", { text: "Project image" }));
 
     var cat = el("span", { class: "cat", text: p.category });
@@ -118,14 +135,13 @@
     (p.tech || []).forEach(function (t) { tags.appendChild(el("span", { class: "tag", text: t })); });
 
     var links = el("div", { class: "links" });
-    if (p.github) links.appendChild(el("a", { href: p.github, target: "_blank", rel: "noopener noreferrer", text: "GitHub ↗" }));
-    if (p.demo) links.appendChild(el("a", { href: p.demo, target: "_blank", rel: "noopener noreferrer", text: "Live demo ↗" }));
+    if (p.github) links.appendChild(el("a", { href: p.github, target: "_blank", rel: "noopener noreferrer", text: "GitHub" }));
+    if (p.demo) links.appendChild(el("a", { href: p.demo, target: "_blank", rel: "noopener noreferrer", text: "Live demo" }));
 
-    var card = el("article", { class: "card" + (p.featured ? " featured" : ""), "data-cat": p.category },
-      imgBox, cat, el("h3", { text: p.title }), el("p", { text: p.description }), tags, links);
-    grid.appendChild(card);
-    reveal(card);
-    cards.push(card);
+    var body = el("div", {}, cat, el("h3", { text: p.title }), el("p", { text: p.description }), tags, links);
+    var row = el("article", { class: "project", "data-cat": p.category }, imgBox, body);
+    grid.appendChild(row);
+    rows.push(row);
   });
 
   var cats = ["All"].concat(PROJECTS.map(function (p) { return p.category; }).filter(function (c, i, a) { return a.indexOf(c) === i; }));
@@ -133,38 +149,24 @@
     var b = el("button", { class: "tab", type: "button", "aria-pressed": String(c === "All"), text: c });
     b.addEventListener("click", function () {
       $$(".tab", filters).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
-      cards.forEach(function (card) { card.hidden = !(c === "All" || card.getAttribute("data-cat") === c); });
+      rows.forEach(function (r) { r.hidden = !(c === "All" || r.getAttribute("data-cat") === c); });
     });
     filters.appendChild(b);
   });
 
   /* ---------- Exploring ---------- */
-  EXPLORING.forEach(function (x, i) {
-    var c = el("div", { class: "explore" },
-      el("span", { class: "num", text: "0" + (i + 1) }), el("h3", { text: x.title }), el("p", { text: x.text }));
-    $("#exploreGrid").appendChild(c);
-    reveal(c);
+  EXPLORING.forEach(function (x) {
+    $("#exploreGrid").appendChild(el("div", { class: "explore" }, el("h3", { text: x.title }), el("p", { text: x.text })));
   });
 
   /* ---------- Education ---------- */
   EDUCATION.forEach(function (g) {
-    var box = el("div", { class: "glass edu" }, el("h3", { text: g.group }));
+    var items = el("div", {});
     g.items.forEach(function (it) {
-      box.appendChild(el("div", { class: "edu-item" },
+      items.appendChild(el("div", { class: "edu-item" },
         el("strong", { text: it.title }), el("span", { class: "meta", text: it.meta }), el("p", { text: it.text })));
     });
-    $("#eduGrid").appendChild(box);
-    reveal(box);
-  });
-
-  /* ---------- Contact form (opens the visitor's email app; no backend needed) ---------- */
-  $("#contactForm").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var f = e.target;
-    var subject = "Portfolio message from " + f.name.value;
-    var body = f.message.value + "\n\n" + f.name.value + " (" + f.email.value + ")";
-    window.location.href = "mailto:" + PROFILE.email + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-    $("#formNote").textContent = "Opening your email app. If nothing opens, email me directly at " + PROFILE.email + ".";
+    $("#eduGrid").appendChild(el("div", { class: "edu-group" }, el("h3", { text: g.group }), items));
   });
 
   /* ---------- Theme toggle ---------- */
@@ -195,7 +197,7 @@
   var sections = $$("main section"), navLinks = $$("a", menu), toTop = $("#toTop");
   function onScroll() {
     var current = "";
-    sections.forEach(function (s) { if (window.scrollY >= s.offsetTop - 140) current = s.id; });
+    sections.forEach(function (s) { if (window.scrollY >= s.offsetTop - 160) current = s.id; });
     navLinks.forEach(function (l) { l.classList.toggle("active", l.getAttribute("href") === "#" + current); });
     toTop.classList.toggle("show", window.scrollY > 500);
   }
@@ -209,9 +211,7 @@
     W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight;
     var count = Math.min(70, Math.floor((W * H) / 22000));
     nodes = [];
-    for (var i = 0; i < count; i++) {
-      nodes.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35 });
-    }
+    for (var i = 0; i < count; i++) nodes.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35 });
   }
   function draw() {
     ctx.clearRect(0, 0, W, H);

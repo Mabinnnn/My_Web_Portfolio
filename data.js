@@ -4,18 +4,21 @@
    ========================================================== */
 
 const PROFILE = {
-  name: "Marvin Larosa",                        // placeholder
+  name: "Marvin E. Larosa",                        // placeholder
   tagline: "Building intelligent systems, one solution at a time.",
   roles: ["Backend Developer", "AI & Machine Learning Enthusiast", "Cybersecurity Explorer"],
   intro: "I’m interested in backend architecture, AI-assisted programming, machine learning and cybersecurity. I like building things that work reliably and understanding why they work.",
-  photo: "",                                // for example "images/me.jpg"
+  photo: "image/MYSELF.jpeg",
+  cyberPhoto: "image/CYBERSELF.jpeg",
   available: true,
   availabilityText: "Available for opportunities",
-  email: "you@example.com",                 // placeholder
-  github: "https://github.com/yourname",    // placeholder
-  linkedin: "https://linkedin.com/in/yourname", // placeholder
-  facebook: "",                             // optional: leave "" to hide
-  resume: "resume.pdf"                      // put your resume file in this folder
+  email: "marvinlarosa28@gmail.com",                 // placeholder
+  github: "https://github.com/Mabinnnn",    // placeholder
+  facebook: "https://www.facebook.com/Mabin",          // optional: full profile URL, leave "" to hide
+  facebookName: "Mabin",
+  linkedin: "",                                     // optional: full URL, leave "" to hide
+  resume: "",                                       // optional: for example "resume.pdf", leave "" to hide the button
+
 };
 
 const INTERESTS = [
@@ -30,59 +33,39 @@ const INTERESTS = [
 const SKILLS = {
   "Backend Development": [
     "Python", "JavaScript", "Node.js", "Express.js", "REST APIs",
-    "Database Management", "Server-side Programming"
+    "Database Management"
   ],
   "AI & Machine Learning": [
-    "Python for AI and ML", "NumPy", "Pandas", "Matplotlib", "Scikit-learn",
+    "Python for AI and ML", "NumPy", "Pandas", "Matplotlib","scikit-learn",
     "Data Analysis", "Machine Learning Fundamentals", "AI-assisted Development"
-  ],
-  "Cybersecurity": [
-    "Network Security Fundamentals", "Web Application Security",
-    "Authentication and Authorization", "Encryption Fundamentals",
-    "Vulnerability Awareness", "Ethical Hacking Fundamentals"
   ],
   "Tools & Technologies": [
     "Git and GitHub", "VS Code", "Jupyter Notebook", "Postman", "MySQL", "MongoDB"
   ]
 };
 
-/* Leave github/demo as "" to hide that button. image is a path like "images/sorsu.png". */
+/* Leave github/demo as "" to hide that button. Use a project-relative image path like "image/sorsu.png". */
 const PROJECTS = [
-  {
-    title: "The SorSU Attendance",
-    category: "Full-Stack Applications",
-    description: "A QR-code-based school attendance management system. Teachers generate attendance sessions, and students scan the QR code to record their attendance.",
-    tech: ["QR Code", "Add your tech stack"],
-    image: "", github: "", demo: "",
-    featured: true
+    {
+  title: "Task Manager REST API",
+  category: "Backend Development",
+  description: "Built a RESTful API with Node.js and Express for creating, reading, updating, and deleting tasks. Implemented input validation, query-string filtering, consistent JSON error responses, and correct HTTP status codes (201, 204, 400, 404), plus custom middleware for request logging and error handling. Tested the endpoints locally with PowerShell and the browser. Learned how Express routing and middleware work together and how to design predictable API endpoints. Next steps: add a database, authentication, and automated tests.",
+  tech: ["Node.js", "Express.js", "REST API", "JSON"],
+  image: "image/task_manager_rest_api_overview.png", github: "https://github.com/Mabinnnn/Sample-API", demo: "", placeholder: false
   },
   {
-    title: "Sample REST API",
-    category: "Backend Development",
-    description: "Placeholder: describe a backend project, what it does and what you learned.",
-    tech: ["Node.js", "Express.js"],
-    image: "", github: "", demo: "", placeholder: true
+  title: "Customer Churn Prediction",
+  category: "AI & Machine Learning",
+  description: "Trained a random forest classifier on a synthetic dataset of 500 telecom customers to predict churn from tenure, monthly charges, support calls, and contract type. The model reached 80% accuracy but only 0.60 ROC-AUC. With just 20% of customers churning, accuracy alone was misleading, which showed why ROC-AUC is the better metric for imbalanced data. Next steps: more data, class weighting, and a logistic regression baseline for comparison.",
+  tech: ["Python", "pandas", "scikit-learn", "Matplotlib", "Jupyter"],
+  image: "image/churn_summary.png", github: "", demo: "", placeholder: false
   },
   {
-    title: "Sample ML Experiment",
-    category: "AI & Machine Learning",
-    description: "Placeholder: describe a machine learning experiment, the data you used and the result.",
-    tech: ["Python", "Scikit-learn"],
-    image: "", github: "", demo: "", placeholder: true
-  },
-  {
-    title: "Sample Data Analysis",
+    title: "Titanic Survival Analysis",
     category: "Data Science",
-    description: "Placeholder: describe a dataset you explored and what you found.",
+    description: "Explored the Titanic passenger dataset to find which factors were linked to survival. Cleaned missing ages and compared survival rates by sex, ticket class, and age group. Women survived at about 74% versus 19% for men, and first class at about 63% versus 24% for third class.",
     tech: ["Pandas", "Matplotlib", "Jupyter Notebook"],
-    image: "", github: "", demo: "", placeholder: true
-  },
-  {
-    title: "Sample Security Exercise",
-    category: "Cybersecurity Projects",
-    description: "Placeholder: describe a security exercise or study project you completed.",
-    tech: ["Web Application Security"],
-    image: "", github: "", demo: "", placeholder: true
+    image: "image/titanic_results.png", github: "", demo: "", placeholder: false
   }
 ];
 
@@ -98,15 +81,10 @@ const EXPLORING = [
 /* All placeholders: replace with your real details, or delete items you don't have. */
 const EDUCATION = [
   { group: "Education", items: [
-    { title: "Your Degree Program", meta: "Your School · Year – Year", text: "Add relevant coursework or focus areas." } ] },
-  { group: "Academic Projects", items: [
-    { title: "Add a project title", meta: "Course or subject", text: "One line about what you built." } ] },
+    { title: "Your Degree Program", meta: "Sorsogon State University – Bulan Campus · 4th Year Student", text: "Learning AI concepts and applications, focusing on machine learning and data analysis." } ] },
   { group: "Certifications", items: [
-    { title: "Add a certification", meta: "Issuer · Year", text: "Only add certifications you have earned." } ] },
-  { group: "Technical Workshops", items: [
-    { title: "Add a workshop or seminar", meta: "Organizer · Year", text: "What you learned." } ] },
+    { title: "Your Solo Learn Course Name", meta: "Solo Learn · May 2025", text: "Certificate of completion. Verify at https://www.sololearn.com/certificates/CC-64MFVX6P" } ] },
   { group: "Organizations", items: [
-    { title: "Add an organization", meta: "Role · Year", text: "What you do there." } ] },
-  { group: "Achievements", items: [
-    { title: "Add an achievement", meta: "Year", text: "A short description." } ] }
+    { title: "SorSU-BC CRCYC (College Red Cross Youth Council)", meta: "Active Member · 2023-2027", text: "Volunteered in community service initiatives and organized fundraising events." } ] }
+
 ];
